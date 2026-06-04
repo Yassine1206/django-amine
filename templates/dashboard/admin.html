@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Espace direction{% endblock %}
+{% block content %}
+<h1>Espace Admin (Direction)</h1>
+<p>Configurez les seuils, consultez les indicateurs globaux et exportez les rapports.</p>
+<div class="card">
+  <a href="{% url 'education:risk_config' %}" class="btn">Configurer les seuils</a>
+  <a href="{% url 'education:export_report' %}" class="btn btn-secondary">Exporter CSV alertes</a>
+  <a href="/admin/" class="btn btn-secondary">Administration Django</a>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin: 1rem 0;">
+  <div class="card" style="text-align: center;">
+    <h3>{{ student_count }}</h3>
+    <p>Élèves</p>
+  </div>
+  <div class="card" style="text-align: center;">
+    <h3>{{ total_entries }}</h3>
+    <p>Saisies</p>
+  </div>
+  <div class="card" style="text-align: center;">
+    <h3>{{ total_alerts }}</h3>
+    <p>Alertes</p>
+  </div>
+  <div class="card" style="text-align: center;">
+    <h3>{{ open_dossiers }}</h3>
+    <p>Dossiers psych.</p>
+  </div>
+</div>
+
+<h2>📊 Alertes par classe (Top 10)</h2>
+<canvas id="classAlertsChart" width="400" height="200"></canvas>
+
+<h2>📈 Tendances - Score de risque moyen</h2>
+<canvas id="riskTrendChart" width="400" height="150"></canvas>
+
+<h2>Statistiques alertes par statut</h2>
+<ul>
+  {% for s in alert_stats %}
+  <li>{{ s.status }} : {{ s.total }}</li>
+  {% empty %}
+  <li>Aucune alerte enregistrée.</li>
+  {% endfor %}
+</ul>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+<script>
+// Alertes par classe
+const classCtx = document.getElementById('classAlertsChart').getContext('2d');
+new Chart(classCtx, {
+    type: 'bar',
+    data: {
+        labels: {{ classes|safe }},
+        datasets: [{
+            label: 'Nombre d\'alertes',
+            data: {{ class_alert_counts|safe }},
+            backgroundColor: 'rgba(153, 102, 255, 0.6)',
+            borderColor: 'rgb(153, 102, 255)',
+            borderWidth: 1
+        }]
+    },
+    options: {
+        responsive: true,
+        scales: { y: { beginAtZero: true } }
+    }
+});
+
+// Tendances score de risque
+const trendCtx = document.getElementById('riskTrendChart').getContext('2d');
+new Chart(trendCtx, {
+    type: 'line',
+    data: {
+        labels: {{ trend_weeks|safe }},
+        datasets: [{
+            label: 'Score de risque moyen',
+            data: {{ trend_avg_risk|safe }},
+            borderColor: 'rgb(255, 99, 132)',
+            backgroundColor: 'rgba(255, 99, 132, 0.2)',
+            tension: 0.4
+        }]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: { beginAtZero: true, max: 100 }
+        }
+    }
+});
+</script>
+{% endblock %}

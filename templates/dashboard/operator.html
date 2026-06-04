@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Espace enseignant{% endblock %}
+{% block content %}
+<h1>Espace Opérateur (Enseignant)</h1>
+<p>Saisissez les absences, notes et observations comportementales chaque semaine.</p>
+<div class="card">
+  <a href="{% url 'education:weekly_create' %}" class="btn">Nouvelle saisie hebdomadaire</a>
+  <a href="{% url 'education:csv_upload' %}" class="btn btn-secondary">Import CSV</a>
+  <a href="{% url 'education:teacher_request_create' %}" class="btn btn-accent">📨 Demander de l'aide</a>
+</div>
+
+<div class="grid grid-2" style="margin: 2rem 0;">
+  <div class="card stat-card" style="border-left: 4px solid var(--primary);">
+    <h3>{{ recent_alerts_count }}</h3>
+    <p>Alertes générées</p>
+  </div>
+  <div class="card stat-card" style="border-left: 4px solid var(--accent);">
+    <h3><a href="{% url 'education:teacher_request_list' %}" style="color: var(--accent);">Mes demandes →</a></h3>
+    <p>Demandes d'aide</p>
+  </div>
+</div>
+
+<h2>📈 Évolution des notes moyennes</h2>
+<canvas id="gradesChart" width="400" height="150"></canvas>
+
+<h2>📊 Absences par élève (Top 10)</h2>
+<canvas id="absencesChart" width="400" height="200"></canvas>
+
+{% if recent_entries %}
+<h2>Dernières saisies</h2>
+<table>
+  <tr><th>Élève</th><th>Semaine</th><th>Score risque</th></tr>
+  {% for e in recent_entries %}
+  <tr>
+    <td><a href="{% url 'students:detail' e.student_id %}">{{ e.student }}</a></td>
+    <td>{{ e.week_start }}</td>
+    <td>{{ e.risk_score }}/100 ({{ e.risk_level }})</td>
+  </tr>
+  {% endfor %}
+</table>
+{% endif %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+<script>
+// Graphique évolution des notes
+const gradesCtx = document.getElementById('gradesChart').getContext('2d');
+new Chart(gradesCtx, {
+    type: 'line',
+    data: {
+        labels: {{ weeks_labels|safe }},
+        datasets: [{
+            label: 'Note moyenne',
+            data: {{ avg_grades|safe }},
+            borderColor: 'rgb(75, 192, 192)',
+            backgroundColor: 'rgba(75, 192, 192, 0.2)',
+            tension: 0.4
+        }]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: { beginAtZero: true, max: 20 }
+        }
+    }
+});
+
+// Graphique absences
+const absencesCtx = document.getElementById('absencesChart').getContext('2d');
+new Chart(absencesCtx, {
+    type: 'bar',
+    data: {
+        labels: {{ students_absences|safe }},
+        datasets: [{
+            label: 'Nombre d\'absences',
+            data: {{ absences_counts|safe }},
+            backgroundColor: 'rgba(255, 99, 132, 0.5)',
+            borderColor: 'rgb(255, 99, 132)',
+            borderWidth: 1
+        }]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: { beginAtZero: true }
+        }
+    }
+});
+</script>
+{% endblock %}
