@@ -1,17 +1,18 @@
 from datetime import date, timedelta
 
 from django.core.management.base import BaseCommand
-from django.utils import timezone
 
 from accounts.models import Role, User
-from education.models import RiskThreshold
+from education.models import RiskThreshold, WeeklyEntry
 from education.services import process_weekly_entry
-from education.models import WeeklyEntry
 from students.models import Student
 
 
 class Command(BaseCommand):
-    help = "Crée utilisateurs démo, élèves et une saisie à risque."
+    help = (
+        "Crée utilisateurs démo, élèves (avec contacts famille), "
+        "et une saisie à risque pour déclencher l'alerte et les notifications."
+    )
 
     def handle(self, *args, **options):
         RiskThreshold.get_active()
@@ -40,13 +41,18 @@ class Command(BaseCommand):
             else:
                 self.stdout.write(f"Mot de passe réinitialisé : {username}")
 
+        # Élèves démo AVEC contacts famille (un parent partagé pour Youssef + Salma,
+        # ce qui permet de tester le cas "un parent, plusieurs enfants").
         students_data = [
-            ("TN-2024-001", "Youssef", "Ben Ali", 2011, "3A", Student.Level.COLLEGE),
-            ("TN-2024-002", "Salma", "Trabelsi", 2010, "2B", Student.Level.COLLEGE),
-            ("TN-2024-003", "Omar", "Mansour", 2008, "1S", Student.Level.LYCEE),
+            ("TN-2024-001", "Youssef", "Ben Ali", 2011, "3A", Student.Level.COLLEGE,
+             "Khaled Ben Ali", "+216 20 111 222", "parent.demo@famille.tn", "fr"),
+            ("TN-2024-002", "Salma", "Trabelsi", 2010, "2B", Student.Level.COLLEGE,
+             "Leila Trabelsi", "+216 20 333 444", "parent.demo@famille.tn", "ar"),
+            ("TN-2024-003", "Omar", "Mansour", 2008, "1S", Student.Level.LYCEE,
+             "", "", "", "fr"),
         ]
-        for code, fn, ln, by, cls, lvl in students_data:
-            Student.objects.get_or_create(
+        for code, fn, ln, by, cls, lvl, pname, pphone, pemail, plang in students_data:
+            Student.objects.update_or_create(
                 internal_code=code,
                 defaults={
                     "first_name": fn,
@@ -54,6 +60,10 @@ class Command(BaseCommand):
                     "birth_year": by,
                     "class_name": cls,
                     "level": lvl,
+                    "parent_full_name": pname,
+                    "parent_phone": pphone,
+                    "parent_email": pemail,
+                    "parent_preferred_language": plang,
                 },
             )
 
@@ -77,8 +87,11 @@ class Command(BaseCommand):
         if alert:
             self.stdout.write(
                 self.style.SUCCESS(
-                    f"Alerte démo créée (score {alert.risk_score}, pont psych: {alert.suggests_psych_dossier})"
+                    f"Alerte démo créée (score {alert.risk_score}, "
+                    f"pont psych : {alert.suggests_psych_dossier})"
                 )
             )
 
-        self.stdout.write(self.style.SUCCESS("Données de démonstration prêtes."))
+        self.stdout.write(self.style.SUCCESS(
+            "Données démo prêtes. Email parent de démo : parent.demo@famille.tn"
+        ))

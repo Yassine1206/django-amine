@@ -1,4 +1,5 @@
 {% load static %}
+{% load notifications_tags %}
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -26,6 +27,7 @@
         <a href="{% url 'education:risk_config' %}">Seuils</a>
         <a href="{% url 'education:export_report' %}">Export</a>
       {% endif %}
+      {% notification_bell %}
       <a href="{% url 'accounts:logout' %}">Déconnexion · {{ user.username }}</a>
     </nav>
   </header>

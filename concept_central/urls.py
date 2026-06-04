@@ -12,4 +12,7 @@ urlpatterns = [
     path("students/", include("students.urls")),
     path("education/", include("education.urls")),
     path("wellbeing/", include("wellbeing.urls")),
+    # ### NOUVEAU
+    path("famille/", include("family.urls")),
+    path("notifications/", include("notifications.urls")),
 ]

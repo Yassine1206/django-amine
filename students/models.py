@@ -6,6 +6,10 @@ class Student(models.Model):
         COLLEGE = "college", "Collège"
         LYCEE = "lycee", "Lycée"
 
+    class Language(models.TextChoices):
+        FRENCH = "fr", "Français"
+        ARABIC = "ar", "العربية"
+
     internal_code = models.CharField(
         max_length=32,
         unique=True,
@@ -18,6 +22,24 @@ class Student(models.Model):
     class_name = models.CharField(max_length=40, verbose_name="Classe")
     created_at = models.DateTimeField(auto_now_add=True)
 
+    # === Contact famille (Pilier A) ===
+    parent_full_name = models.CharField(
+        max_length=160, blank=True, verbose_name="Nom du parent / tuteur"
+    )
+    parent_phone = models.CharField(
+        max_length=32, blank=True, verbose_name="Téléphone parent"
+    )
+    parent_email = models.EmailField(
+        blank=True, verbose_name="Email parent",
+        help_text="Utilisé pour le lien d'accès au portail famille.",
+    )
+    parent_preferred_language = models.CharField(
+        max_length=2,
+        choices=Language.choices,
+        default=Language.FRENCH,
+        verbose_name="Langue préférée",
+    )
+
     class Meta:
         ordering = ["last_name", "first_name"]
         verbose_name = "Élève"
@@ -29,8 +51,11 @@ class Student(models.Model):
     @property
     def age_approx(self):
         from datetime import date
-
         return date.today().year - self.birth_year
+
+    @property
+    def has_family_contact(self):
+        return bool(self.parent_email or self.parent_phone)
 
     def anonymized_profile(self):
         """Profil pour le LLM — sans nom réel."""

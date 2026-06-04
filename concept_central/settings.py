@@ -1,3 +1,7 @@
+"""
+Modifications à appliquer dans concept_central/settings.py.
+3 ajouts au total — voir les blocs marqués `### NOUVEAU`.
+"""
 import os
 from pathlib import Path
 
@@ -24,6 +28,9 @@ INSTALLED_APPS = [
     "wellbeing",
     "audit",
     "recommendations",
+    # ### NOUVEAU — 2 apps à ajouter
+    "family",
+    "notifications",
 ]
 
 MIDDLEWARE = [
@@ -64,8 +71,6 @@ DATABASES = {
 }
 
 AUTH_USER_MODEL = "accounts.User"
-
-# Validators désactivés en démo (compatibilité environnements récents)
 AUTH_PASSWORD_VALIDATORS = []
 
 LANGUAGE_CODE = "fr-fr"
@@ -83,3 +88,16 @@ LOGIN_REDIRECT_URL = "dashboard"
 LOGOUT_REDIRECT_URL = "accounts:login"
 
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
+
+# ### NOUVEAU — Email (console en dev, SMTP en prod)
+EMAIL_BACKEND = os.getenv(
+    "EMAIL_BACKEND",
+    "django.core.mail.backends.console.EmailBackend",  # dev : log dans la console
+)
+EMAIL_HOST = os.getenv("EMAIL_HOST", "")
+EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))
+EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
+EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS", "True").lower() in ("1", "true", "yes")
+DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "no-reply@ecole.tn")
+SITE_NAME = os.getenv("SITE_NAME", "Concept Central")
