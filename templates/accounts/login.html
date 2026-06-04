@@ -2,26 +2,16 @@
 {% block title %}Connexion — {{ SITE_NAME }}{% endblock %}
 {% block content %}
 <div class="login-page">
-  <div class="card login-card">
+  <div class="login-shape" aria-hidden="true"></div>
+  <div class="login-card">
+    <span class="login-eyebrow">Espace sécurisé</span>
     <h1>{{ SITE_NAME }}</h1>
-    <p class="muted">Pont école — conseiller — famille · Tunisie 10–18 ans</p>
-    <form method="post">
+    <p class="login-sub">Pont école · conseiller · famille — Tunisie 10–18 ans</p>
+    <form method="post" novalidate>
       {% csrf_token %}
       {{ form.as_p }}
       <button type="submit" class="btn">Se connecter</button>
     </form>
-    <p style="margin-top:1rem;font-size:0.85rem;color:#5c6370">
-      Comptes démo (tout en <strong>minuscules</strong>, sans espace) :
-    </p>
-    <ul style="font-size:0.85rem;color:#5c6370">
-      <li>Identifiant : <code>enseignant</code> — Mot de passe : <code>demo1234</code></li>
-      <li>Identifiant : <code>conseiller</code> — Mot de passe : <code>demo1234</code></li>
-      <li>Identifiant : <code>direction</code> — Mot de passe : <code>demo1234</code></li>
-    </ul>
-    <p style="font-size:0.8rem;color:#5c6370">
-      Si la connexion échoue, exécutez dans le terminal :
-      <code>python manage.py seed_demo</code>
-    </p>
   </div>
 </div>
 {% endblock %}

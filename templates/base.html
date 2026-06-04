@@ -26,7 +26,7 @@
         <a href="{% url 'education:risk_config' %}">Seuils</a>
         <a href="{% url 'education:export_report' %}">Export</a>
       {% endif %}
-      <a href="{% url 'accounts:logout' %}">Déconnexion ({{ user.username }})</a>
+      <a href="{% url 'accounts:logout' %}">Déconnexion · {{ user.username }}</a>
     </nav>
   </header>
   {% endif %}
